@@ -8,15 +8,35 @@ function formatDate(value) {
   return value.slice(0, 10);
 }
 
+function isEmptyRepo(repo) {
+  return repo.empty === true || repo.description === "Empty repository";
+}
+
+function priorityRank(repo) {
+  if (repo.hasScreenshot && repo.hasReadme) return 0;
+  if (repo.hasReadme) return 1;
+  return 2;
+}
+
+function comparePriority(a, b) {
+  return (
+    priorityRank(a) - priorityRank(b) ||
+    Number(a.fork) - Number(b.fork) ||
+    b.updatedAt.localeCompare(a.updatedAt)
+  );
+}
+
+const listedRepos = repos.filter((repo) => !isEmptyRepo(repo));
+
 export const RepoBrowser = () => {
   const [query, setQuery] = useState("");
   const [language, setLanguage] = useState("All");
-  const [sort, setSort] = useState("updated");
+  const [sort, setSort] = useState("priority");
   const [shown, setShown] = useState(PAGE);
 
   const languages = useMemo(() => {
     const names = new Set();
-    repos.forEach((repo) => {
+    listedRepos.forEach((repo) => {
       names.add(repo.language || "None");
     });
     return ["All"].concat(Array.from(names).sort());
@@ -24,7 +44,7 @@ export const RepoBrowser = () => {
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const list = repos.filter((repo) => {
+    const list = listedRepos.filter((repo) => {
       const lang = repo.language || "None";
       if (language !== "All" && lang !== language) return false;
       if (!needle) return true;
@@ -37,7 +57,8 @@ export const RepoBrowser = () => {
       if (sort === "stars") return b.stars - a.stars || b.updatedAt.localeCompare(a.updatedAt);
       if (sort === "forks") return b.forks - a.forks || b.updatedAt.localeCompare(a.updatedAt);
       if (sort === "name") return a.name.localeCompare(b.name);
-      return b.updatedAt.localeCompare(a.updatedAt);
+      if (sort === "updated") return b.updatedAt.localeCompare(a.updatedAt);
+      return comparePriority(a, b);
     });
     return list;
   }, [query, language, sort]);
@@ -75,6 +96,7 @@ export const RepoBrowser = () => {
           ))}
         </select>
         <select aria-label="Sort repositories" value={sort} onChange={onSort}>
+          <option value="priority">Screenshots & READMEs</option>
           <option value="updated">Last updated</option>
           <option value="stars">Stars</option>
           <option value="forks">Forks</option>
