@@ -150,7 +150,6 @@ const dataportfolio = [
 
 const contactConfig = {
   YOUR_EMAIL: "bhattaraiyogesh007@gmail.com",
-  YOUR_FONE: "(929)4205785",
   description: "Coffee are the best, lets have a cup ?",
   YOUR_SERVICE_ID: process.env.REACT_APP_SERVICE_ID,
   YOUR_TEMPLATE_ID: process.env.REACT_APP_TEMPLETE_ID,

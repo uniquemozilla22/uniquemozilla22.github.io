@@ -88,15 +88,6 @@ export const ContactUs = () => {
                 <a href={`mailto:${contactConfig.YOUR_EMAIL}`}>
                   {contactConfig.YOUR_EMAIL}
                 </a>
-                <br />
-                <br />
-                {contactConfig.hasOwnProperty("YOUR_FONE") ? (
-                  <p>
-                    <strong>Phone:</strong> {contactConfig.YOUR_FONE}
-                  </p>
-                ) : (
-                  ""
-                )}
               </address>
               <p className="contact-copy">{contactConfig.description}</p>
             </div>
